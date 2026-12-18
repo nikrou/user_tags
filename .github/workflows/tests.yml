@@ -1,0 +1,62 @@
+name: Tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  php:
+    name: PHP ${{ matrix.php }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.3', '8.4', '8.5', '8.6']
+    steps:
+      # The plugin and Piwigo are checked out side by side, because the tests and PHPStan read Piwigo core in ../Piwigo.
+      - uses: actions/checkout@v7
+        with:
+          path: user_tags
+      - uses: actions/checkout@v7
+        with:
+          repository: Piwigo/Piwigo
+          path: Piwigo
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: composer install --no-progress
+        working-directory: user_tags
+      - run: composer test
+        working-directory: user_tags
+      - if: matrix.php == '8.4'
+        run: bin/phpstan analyse --no-progress
+        working-directory: user_tags
+      - if: matrix.php == '8.4'
+        run: bin/php-cs-fixer fix --dry-run --diff
+        working-directory: user_tags
+      - if: matrix.php == '8.4'
+        run: bin/rector process --dry-run
+        working-directory: user_tags
+
+  typescript:
+    name: TypeScript
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: assets
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
+          cache: npm
+          cache-dependency-path: assets/package-lock.json
+      - run: npm ci
+      - run: npm run check
+      - run: npm run format:check
+      - run: npm test
+      - run: npm run build

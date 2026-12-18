@@ -1,0 +1,55 @@
+@use 'variables' as *;
+@use 'token-field';
+
+.user-tags-audience {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  margin: 0.5em 0 1em 1.5em;
+}
+
+.user-tags-hint {
+  opacity: 0.7;
+}
+
+.user-tags-picker {
+  display: grid;
+  grid-template-columns: 6em minmax(0, 40em);
+  align-items: center;
+  gap: 1em;
+}
+
+.user-tags-empty {
+  margin: 2em;
+  font-style: italic;
+}
+
+.user-tags-proposals {
+  margin: 1em;
+
+  td {
+    vertical-align: middle;
+  }
+}
+
+.user-tags-photo {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+
+  img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+  }
+}
+
+.user-tags-change {
+  &--add i {
+    color: $info;
+  }
+
+  &--delete i {
+    color: $error;
+  }
+}

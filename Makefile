@@ -5,16 +5,18 @@ TARGET=../target
 COMPOSER=composer
 
 .DEFAULT_GOAL := help
-.PHONY: help
+.PHONY: help assets config dist clean
 
-config: clean ## prepare environment for building archive
+assets: ## build JavaScript and CSS files
+	cd assets && npm ci && npm run build
+
+config: clean assets ## prepare environment for building archive
 	mkdir -p $(DIST)/$(PLUGIN_NAME)
-	cp -pr admin.php BUGS CHANGELOG.md README.md COPYING css imgs src js language \
-	main.inc.php maintain.inc.php public.php template $(DIST)/$(PLUGIN_NAME)/
+	cp -pr admin.php composer.json composer.lock BUGS CHANGELOG.md README.md COPYING css src js language \
+	main.inc.php maintain.class.php template $(DIST)/$(PLUGIN_NAME)/
 	find $(DIST) -name '*~' -exec rm \{\} \;
-
-	cp -p composer.* $(DIST)/$(PLUGIN_NAME)/
-	$(COMPOSER) install --no-dev -o -d $(DIST)/$(PLUGIN_NAME) --no-scripts
+	$(COMPOSER) install --no-dev --optimize-autoloader --no-scripts -d $(DIST)/$(PLUGIN_NAME)
+	rm $(DIST)/$(PLUGIN_NAME)/composer.json $(DIST)/$(PLUGIN_NAME)/composer.lock
 
 dist: config ## create compressed archive
 	cd $(DIST); \

@@ -1,0 +1,35 @@
+{
+  "name": "user_tags",
+  "private": true,
+  "license": "GPL-2.0-only",
+  "type": "module",
+  "scripts": {
+    "build": "npm run build:js && npm run build:css",
+    "build:js": "esbuild src/ts/picture.ts src/ts/admin-permissions.ts src/ts/admin-pending.ts --bundle --format=iife --target=es2022 --outdir=../js",
+    "build:css": "sass --no-source-map src/scss/picture.scss:../css/picture.css src/scss/admin.scss:../css/admin.css",
+    "watch": "npm run build:js -- --watch=forever & npm run build:css -- --watch",
+    "check": "tsc --noEmit",
+    "format": "prettier --write src/ts tests vitest.config.ts",
+    "format:check": "prettier --check src/ts tests vitest.config.ts",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "happy-dom": "~21.0.4",
+    "prettier": "~3.10.3",
+    "sass": "^2.1.0",
+    "typescript": "^7.0.2",
+    "vite": "~8.4.4",
+    "vitest": "~5.1.2"
+  },
+  "prettier": {
+    "singleQuote": true,
+    "arrowParens": "always",
+    "semi": false,
+    "trailingComma": "es5",
+    "useTabs": false,
+    "tabWidth": 2,
+    "bracketSpacing": true,
+    "printWidth": 120
+  }
+}

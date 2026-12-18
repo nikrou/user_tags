@@ -15,9 +15,14 @@ use Rector\Config\RectorConfig;
 use Rector\Set\ValueObject\LevelSetList;
 
 return static function (RectorConfig $rectorConfig): void {
-    $rectorConfig->paths([
-        __DIR__ . '/src',
-        __DIR__ . '/template',
+    $rectorConfig->paths([__DIR__]);
+
+    $rectorConfig->skip([
+        __DIR__ . '/vendor',
+        __DIR__ . '/bin',
+        __DIR__ . '/assets/node_modules',
+        __DIR__ . '/.dist',
+        __DIR__ . '/target',
     ]);
 
     $rectorConfig->importNames();

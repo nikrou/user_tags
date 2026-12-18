@@ -1,0 +1,142 @@
+@use 'variables' as *;
+
+.user-tags-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.user-tags-field {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: 40em;
+  padding: 4px;
+  border: 1px solid $border;
+  border-radius: $radius;
+  background: $surface;
+  color: inherit;
+  cursor: text;
+
+  &:focus-within {
+    outline: 2px solid $focus;
+    outline-offset: 1px;
+  }
+}
+
+.user-tags-tokens {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.user-tags-token {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 1px 2px 1px 8px;
+  border: 1px solid $border;
+  border-radius: 999px;
+  background: $surface-strong;
+  line-height: 1.6;
+  white-space: nowrap;
+
+  &--pending-add {
+    border-style: dashed;
+    font-style: italic;
+  }
+
+  &--pending-delete > span:first-child {
+    text-decoration: line-through;
+    opacity: 0.7;
+  }
+}
+
+.user-tags-token-button {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: $surface-strong;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $focus;
+  }
+}
+
+.user-tags-input {
+  flex: 1 0 10em;
+  min-width: 10em;
+  margin: 0;
+  padding: 3px 4px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+
+  &:focus {
+    outline: none;
+  }
+}
+
+.user-tags-listbox {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 1000;
+  box-sizing: border-box;
+  width: 100%;
+  max-height: 15em;
+  margin: 2px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid $border;
+  border-radius: $radius;
+  // An opaque background is needed above the page: Canvas and CanvasText follow the color scheme.
+  background: Canvas;
+  color: CanvasText;
+  list-style: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.user-tags-option {
+  padding: 4px 8px;
+  cursor: pointer;
+
+  &[aria-selected='true'],
+  &:hover {
+    background: $focus;
+    color: #fff;
+  }
+
+  &--empty,
+  &--empty:hover {
+    background: transparent;
+    color: inherit;
+    font-style: italic;
+    cursor: default;
+  }
+}

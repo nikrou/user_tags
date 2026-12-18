@@ -12,106 +12,88 @@
 namespace UserTags;
 
 /**
- * @phpstan-type ConfigType array{permissions: array{tags_permission_add: string, tags_permission_delete: string, tags_existing_only: bool}}
+ * @phpstan-import-type RuleArray from Rule
+ *
+ * @phpstan-type ConfigArray array{add: RuleArray, delete: RuleArray, existing_tags_only: bool, show_pending_added: bool, show_pending_deleted: bool, notify_admins: bool}
  */
-class Config
+final readonly class Config
 {
-    public const CONFIG_KEY = 'user_tags';
-    private const string PLUGIN_ROOT = __DIR__ . '/..';
-    private const string PLUGIN_NAME = 'User Tags';
+    public const string KEY = 'user_tags';
 
-    /** @var ConfigType */
-    private $defaultConfig = [
-        'permissions' => [
-            PermissionEnum::ADD->value => '',
-            PermissionEnum::DELETE->value => '',
-            PermissionEnum::EXISTING_TAGS_ONLY->value => false,
-        ],
-    ];
-
-    /** @var ConfigType */
-    private $config;
-
-    protected static Config $instance;
-
-    public function __construct()
-    {
-        $this->config = $this->defaultConfig;
+    public function __construct(
+        public Rule $add = new Rule(),
+        public Rule $delete = new Rule(),
+        public bool $existingTagsOnly = false,
+        public bool $showPendingAdded = false,
+        public bool $showPendingDeleted = false,
+        public bool $notifyAdmins = true,
+    ) {
     }
 
-    public static function getInstance(): self
+    public function rule(Action $action): Rule
     {
-        if (!isset(self::$instance)) {
-            self::$instance = new Config();
+        return match ($action) {
+            Action::Add => $this->add,
+            Action::Delete => $this->delete,
+        };
+    }
+
+    public static function load(): self
+    {
+        global $conf;
+
+        $value = $conf[self::KEY] ?? [];
+        if (is_string($value)) {
+            $value = unserialize($value, ['allowed_classes' => false]);
         }
 
-        return self::$instance;
+        return self::fromArray(is_array($value) ? $value : []);
     }
 
-    public function saveConfig(): void
+    public function save(): void
     {
-        conf_update_param(self::CONFIG_KEY, self::serialize($this->config));
-    }
-
-    public function getConfigFronDB(string $conf): void
-    {
-        $this->config = array_merge($this->defaultConfig, self::unserialize($conf));
-    }
-
-    public function setPermission(PermissionEnum $permission, string|bool $value): self
-    {
-        $this->config['permissions'][$permission->value] = $value;
-
-        return $this;
-    }
-
-    public function getPermission(PermissionEnum $permission): string|bool
-    {
-        return $this->config['permissions'][$permission->value];
-    }
-
-    public function hasPermission(PermissionEnum $permission = PermissionEnum::ADD): bool
-    {
-        return $this->getPermission($permission) && is_autorize_status(get_access_type_status($this->getPermission($permission)));
+        conf_update_param(self::KEY, $this->toArray(), true);
     }
 
     /**
-     * @param array<mixed> $menu
-     *
-     * @return array<mixed>
+     * @param array<mixed> $data
      */
-    public static function pluginAdminMenu(array $menu): array
+    public static function fromArray(array $data): self
     {
-        $menu[] = [
-            'NAME' => self::PLUGIN_NAME,
-            'URL' => get_root_url() . 'admin.php?page=plugin-user_tags',
+        return new self(
+            Rule::fromArray((array) ($data['add'] ?? [])),
+            Rule::fromArray((array) ($data['delete'] ?? [])),
+            (bool) ($data['existing_tags_only'] ?? false),
+            (bool) ($data['show_pending_added'] ?? false),
+            (bool) ($data['show_pending_deleted'] ?? false),
+            (bool) ($data['notify_admins'] ?? true),
+        );
+    }
+
+    public static function fromVersion1Json(string $json): self
+    {
+        $settings = json_decode($json, true);
+        $permissions = is_array($settings) && is_array($settings['permissions'] ?? null) ? $settings['permissions'] : [];
+
+        return new self(
+            new Rule(Audience::fromArray(['status' => $permissions['tags_permission_add'] ?? ''])),
+            new Rule(Audience::fromArray(['status' => $permissions['tags_permission_delete'] ?? ''])),
+            (bool) ($permissions['tags_existing_only'] ?? false),
+        );
+    }
+
+    /**
+     * @return ConfigArray
+     */
+    public function toArray(): array
+    {
+        return [
+            'add' => $this->add->toArray(),
+            'delete' => $this->delete->toArray(),
+            'existing_tags_only' => $this->existingTagsOnly,
+            'show_pending_added' => $this->showPendingAdded,
+            'show_pending_deleted' => $this->showPendingDeleted,
+            'notify_admins' => $this->notifyAdmins,
         ];
-
-        return $menu;
-    }
-
-    public static function getAdminHelp(string $help_content, string $page): string
-    {
-        if ($page !== T4U_HELP) {
-            return $help_content;
-        }
-
-        return load_language('help/' . $page . '.html', self::PLUGIN_ROOT . '/', ['return' => true]);
-    }
-
-    /**
-     * @param ConfigType $conf
-     */
-    public static function serialize(array $conf): string
-    {
-        return json_encode($conf, JSON_THROW_ON_ERROR);
-    }
-
-    /**
-     * @return ConfigType
-     */
-    public static function unserialize(string $conf): array
-    {
-        return json_decode($conf, true, 512, JSON_THROW_ON_ERROR);
     }
 }

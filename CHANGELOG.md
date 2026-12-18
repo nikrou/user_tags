@@ -1,3 +1,10 @@
+# User Tags 2.0.0 - 2026-12-18
+
+- Permissions per minimum status, groups and users, for adding and for deleting tags
+- Optional moderation of added and deleted tags, with users who skip it
+- Options to show pending added or deleted tags to their author
+- "Pending" tab on the Tags page of the administration, to validate or reject changes in bulk
+
 # User Tags 1.1.0 - 2026-03-07
 
 - Fix warnings

@@ -1,0 +1,31 @@
+<?php
+
+// Fixes the docblocks of Piwigo core functions that PHPStan reads as too loose or wrong.
+
+class Template
+{
+    /**
+     * @param string $handle
+     * @param bool   $return
+     *
+     * @return ($return is true ? string : null)
+     */
+    public function parse($handle, $return = false) {}
+}
+
+/**
+ * @param list<int> $tag_ids
+ *
+ * @return list<array{id: string, name: string, url_name: string, counter: string}>
+ */
+function get_available_tags($tag_ids = []) {}
+
+/**
+ * @param string                          $param
+ * @param string|bool|array<mixed>|object $value
+ * @param bool                            $updateGlobal
+ * @param callable|null                   $parser
+ *
+ * @return void
+ */
+function conf_update_param($param, $value, $updateGlobal = false, $parser = null) {}

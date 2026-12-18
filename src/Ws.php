@@ -14,135 +14,170 @@ namespace UserTags;
 use PwgError;
 use PwgServer;
 
-class Ws
+/**
+ * @phpstan-import-type TagItem from TagEditor
+ * @phpstan-import-type UpdateResult from TagEditor
+ */
+final class Ws
 {
+    private const int SEARCH_LIMIT = 20;
+
     /**
      * @param array{0: PwgServer} $arr
      */
-    public function addMethods(array $arr): void
+    public static function register(array $arr): void
     {
-        load_language('plugin.lang', T4U_PLUGIN_LANG);
-        /** @var PwgServer */
-        $service = &$arr[0];
+        $service = $arr[0];
 
-        $service->addMethod(T4U_WS . 'list', $this->tagsList(...),
-            ['q' => []],
-            'retrieves a list of tags than can be filtered'
+        $service->addMethod(
+            'user_tags.tags.search',
+            self::search(...),
+            ['q' => ['default' => '']],
+            'Returns the tags whose name contains q, among the tags the user can see.',
         );
 
-        $service->addMethod(T4U_WS . 'update', $this->updateTags(...),
-            ['image_id' => [],
-                'tags' => ['default' => []],
+        $service->addMethod(
+            'user_tags.tags.update',
+            self::update(...),
+            [
+                'pwg_token' => [],
+                'image_id' => ['type' => WS_TYPE_ID],
+                'tag_ids' => ['flags' => WS_PARAM_FORCE_ARRAY | WS_PARAM_OPTIONAL, 'type' => WS_TYPE_ID],
+                'new_tags' => ['flags' => WS_PARAM_FORCE_ARRAY | WS_PARAM_OPTIONAL],
+                'removed' => ['flags' => WS_PARAM_FORCE_ARRAY | WS_PARAM_OPTIONAL],
             ],
-            'Updates (add or remove) tags associated to an image (POST method only)',
+            'Adds tags to a photo and removes tags from it. Moderated changes wait for an administrator.',
             null,
-            ['post_only' => true]
+            ['post_only' => true],
+        );
+
+        $service->addMethod(
+            'user_tags.config.save',
+            self::saveConfig(...),
+            ['pwg_token' => [], 'config' => []],
+            'Saves the plugin configuration, given as JSON.',
+            null,
+            ['post_only' => true, 'admin_only' => true],
+        );
+
+        $service->addMethod(
+            'user_tags.pending.validate',
+            self::validate(...),
+            ['pwg_token' => [], 'ids' => ['flags' => WS_PARAM_FORCE_ARRAY, 'type' => WS_TYPE_ID]],
+            'Applies proposed tag changes.',
+            null,
+            ['post_only' => true, 'admin_only' => true],
+        );
+
+        $service->addMethod(
+            'user_tags.pending.reject',
+            self::reject(...),
+            ['pwg_token' => [], 'ids' => ['flags' => WS_PARAM_FORCE_ARRAY, 'type' => WS_TYPE_ID]],
+            'Discards proposed tag changes.',
+            null,
+            ['post_only' => true, 'admin_only' => true],
         );
     }
 
     /**
      * @param array{q: string} $params
      *
-     * @return array<int<0, max>, array{id: string, name: mixed}>
+     * @return list<array{key: string, name: string}>
      */
-    public function tagsList(array $params, PwgServer $service): array
+    public static function search(array $params, PwgServer $service): array
     {
-        $query = 'SELECT id AS tag_id, name AS tag_name FROM ' . TAGS_TABLE;
-        if (!empty($params['q'])) {
-            $query .= sprintf(' WHERE LOWER(name) like \'%%%s%%\'', strtolower((string) pwg_db_real_escape_string($params['q'])));
+        $q = trim(stripslashes($params['q']));
+
+        $tags = [];
+        foreach (get_available_tags() as $tag) {
+            $name = TagEditor::renderTagName($tag['name'], $tag);
+            if ($q === '' || mb_stripos(strip_tags($name), $q) !== false) {
+                $tags[] = ['key' => (string) $tag['id'], 'name' => $name];
+            }
         }
+        usort($tags, static fn (array $a, array $b) => strnatcasecmp($a['name'], $b['name']));
 
-        $tagslist = $this->makeTagsList($query);
-        unset($tagslist['__associative_tags']);
-        usort($tagslist, fn ($a, $b) => strcasecmp((string) $a['name'], (string) $b['name']));
-
-        return $tagslist;
+        return array_slice($tags, 0, self::SEARCH_LIMIT);
     }
 
     /**
-     * @param array{tags: string, image_id: int} $params
+     * @param array{pwg_token: string, image_id: int, tag_ids?: list<int>, new_tags?: list<string>, removed?: list<string>} $params
      *
-     * @return PwgError|array{error: string}|array{error: string[], info: string[]}
+     * @return PwgError|UpdateResult
      */
-    public function updateTags($params, PwgServer $service)
+    public static function update(array $params, PwgServer $service): PwgError|array
     {
-        if (!$service->isPost()) {
-            return new PwgError(405, 'This method requires HTTP POST');
+        if ($params['pwg_token'] !== get_pwg_token()) {
+            return new PwgError(403, 'Invalid security token');
         }
 
-        if (!Config::getInstance()->hasPermission(PermissionEnum::ADD) && !Config::getInstance()->hasPermission(PermissionEnum::DELETE)) {
-            return ['error' => l10n('You are not allowed to add nor delete tags')];
+        $config = Config::load();
+        $permissions = Permissions::forCurrentUser($config);
+        if (!$permissions->canEdit()) {
+            return new PwgError(403, l10n('You are not allowed to add nor delete tags'));
         }
 
-        if (empty($params['tags'])) {
-            $params['tags'] = [];
-        }
-        $message = [];
-
-        $query = 'SELECT tag_id, name AS tag_name';
-        $query .= ' FROM ' . IMAGE_TAG_TABLE . ' AS it';
-        $query .= ' JOIN ' . TAGS_TABLE . ' AS t ON t.id = it.tag_id';
-        $query .= sprintf(' WHERE image_id = %s', pwg_db_real_escape_string($params['image_id']));
-
-        $current_tags = $this->makeTagsList($query);
-        $current_tags_ids = array_keys($current_tags['__associative_tags']);
-        if (empty($params['tags'])) {
-            $tags_to_associate = [];
-        } else {
-            $tags_to_associate = explode(',', (string) $params['tags']);
+        $editor = new TagEditor($config, $permissions);
+        if (!$editor->canSee($params['image_id'])) {
+            return new PwgError(404, 'Invalid image_id');
         }
 
-        $removed_tags = array_diff($current_tags_ids, $tags_to_associate);
-        $new_tags = array_diff($tags_to_associate, $current_tags_ids);
-
-        if (count($removed_tags) > 0) {
-            if (!Config::getInstance()->hasPermission(PermissionEnum::DELETE)) {
-                $message['error'][] = l10n('You are not allowed to delete tags');
-            } else {
-                $message['info'][] = l10n('Tags deleted');
-            }
-        }
-
-        if (count($new_tags) > 0) {
-            if (!Config::getInstance()->hasPermission(PermissionEnum::ADD)) {
-                $message['error'][] = l10n('You are not allowed to add tags');
-                $tags_to_associate = array_diff($tags_to_associate, $new_tags);
-            } else {
-                $message['info'][] = l10n('Tags updated');
-            }
-        }
-
-        if (empty($message['error'])) {
-            if (empty($tags_to_associate)) { // remove all tags for an image
-                $query = 'DELETE FROM ' . IMAGE_TAG_TABLE;
-                $query .= sprintf(' WHERE image_id = %d', pwg_db_real_escape_string($params['image_id']));
-                pwg_query($query);
-            } else {
-                $tag_ids = get_tag_ids(implode(',', $tags_to_associate));
-                set_tags($tag_ids, $params['image_id']);
-            }
-        }
-
-        return $message;
+        return $editor->update(
+            $params['image_id'],
+            array_map(intval(...), $params['tag_ids'] ?? []),
+            array_map(stripslashes(...), $params['new_tags'] ?? []),
+            array_map(strval(...), $params['removed'] ?? []),
+        );
     }
 
     /**
-     * @return array{__associative_tags: array<string, mixed>, ...<int, array{id: string, name: mixed}>}
+     * @param array{pwg_token: string, config: string} $params
      */
-    private function makeTagsList(string $query): array
+    public static function saveConfig(array $params, PwgServer $service): PwgError|string
     {
-        $result = pwg_query($query);
-
-        $tagslist = [];
-        $associative_tags = [];
-        while ($row = pwg_db_fetch_assoc($result)) {
-            $associative_tags['~~' . $row['tag_id'] . '~~'] = $row['tag_name'];
-            $tagslist[] = ['id' => '~~' . $row['tag_id'] . '~~',
-                'name' => $row['tag_name'],
-            ];
+        if ($params['pwg_token'] !== get_pwg_token()) {
+            return new PwgError(403, 'Invalid security token');
         }
-        $tagslist['__associative_tags'] = $associative_tags;
 
-        return $tagslist;
+        if (!is_webmaster()) {
+            return new PwgError(403, 'Only webmasters can change the configuration');
+        }
+
+        $data = json_decode(stripslashes($params['config']), true);
+        if (!is_array($data)) {
+            return new PwgError(WS_ERR_INVALID_PARAM, 'Invalid config');
+        }
+
+        Config::fromArray($data)->save();
+
+        return l10n('Your configuration settings are saved');
+    }
+
+    /**
+     * @param array{pwg_token: string, ids: list<int>} $params
+     *
+     * @return PwgError|array{count: int}
+     */
+    public static function validate(array $params, PwgServer $service): PwgError|array
+    {
+        if ($params['pwg_token'] !== get_pwg_token()) {
+            return new PwgError(403, 'Invalid security token');
+        }
+
+        return ['count' => (new Moderation())->validate(array_map(intval(...), $params['ids']))];
+    }
+
+    /**
+     * @param array{pwg_token: string, ids: list<int>} $params
+     *
+     * @return PwgError|array{count: int}
+     */
+    public static function reject(array $params, PwgServer $service): PwgError|array
+    {
+        if ($params['pwg_token'] !== get_pwg_token()) {
+            return new PwgError(403, 'Invalid security token');
+        }
+
+        return ['count' => (new Moderation())->reject(array_map(intval(...), $params['ids']))];
     }
 }

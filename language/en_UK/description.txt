@@ -1,1 +1,1 @@
-Allow visitors to add tag to images
+Allow visitors to add and delete tags on photos, with optional moderation

@@ -1,10 +1,18 @@
-<h2>Documentation</h2>
+<h2>User Tags</h2>
 
-<h3>Fonctionnement</h3>
-<p>Si un utilisateur a les droits suffisants et si les tags sont affichés sur la page "picture" alors il verra apparaître une icône cliquable pour éditer les tags de l'image.</p>
+<p>Les visiteurs peuvent ajouter des tags aux photos et en supprimer depuis la page de la photo, avec le bouton « Éditer les tags » à côté des tags. Les réglages sont dans l'onglet « Permissions » de la page Tags (Photos, Tags).</p>
 
-<h3>Permissions</h3>
-<p>Les permissions se définissent sur les statuts utilisateurs (invité, générique, visiteur, administrateur, webmestre). Pour qu'un utilisateur puisse effectuer l'action (ajout, suppression), il doit avoir un statut au moins égal au statut défini.</p>
-<p>Par exemple, si on définit que seuls les utilisateurs ayant le statut visiteur pourront ajouter des tags, alors les utilisateurs ayant les statuts invité et générique ne pourront pas ajouter de tags.</p>
-<p>Le fait de restreindre les droits sur qui peut supprimer des tags n'agît que sur la suppression des tags déjà existants. Si l'utilisateur essaie d'ajouter de nouveaux tags, il pourra les supprimer avant de mettre à jour.</p>
-<p>Il est possible de restreindre l'ajout de tags aux tags existants en cochant la case appropriée.</p>
+<h3>Qui peut ajouter et supprimer des tags</h3>
+<p>Pour chaque action, choisissez qui peut la faire :</p>
+<ul>
+  <li>un statut minimum : les utilisateurs qui ont ce statut ou un statut supérieur (invité, générique, normal, administrateur, webmestre) ;</li>
+  <li>des groupes : les membres de ces groupes ;</li>
+  <li>des utilisateurs.</li>
+</ul>
+<p>Un utilisateur peut faire l'action si l'une de ces trois conditions est vraie. Les administrateurs peuvent toujours ajouter et supprimer des tags.</p>
+<p>Avec « Ajouter uniquement des tags existants », les utilisateurs ne peuvent ajouter que des tags qui existent déjà dans la galerie.</p>
+
+<h3>Modération</h3>
+<p>Quand la modération est activée pour une action, les modifications attendent la validation d'un administrateur. Vous pouvez choisir qui peut faire l'action sans validation, avec les mêmes réglages de statut, de groupes et d'utilisateurs. Les modifications faites par les administrateurs n'attendent jamais.</p>
+<p>Les modifications en attente sont listées dans l'onglet « En attente » de la page Tags (Photos, Tags). La page d'accueil de l'administration affiche leur nombre. Un email peut être envoyé aux administrateurs pour chaque proposition.</p>
+<p>Jusqu'à la validation, les autres visiteurs voient les tags de la photo sans la modification. Avec « Montrer les ajouts en attente à leur auteur », l'auteur d'une modification voit un tag ajouté en italique. Avec « Montrer les suppressions en attente à leur auteur », il voit un tag supprimé barré. Sans ces options, l'auteur voit les tags comme les autres visiteurs. Dans l'éditeur de tags, l'auteur voit toujours ses modifications en attente et peut les retirer.</p>

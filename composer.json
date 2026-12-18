@@ -1,5 +1,6 @@
 {
   "name": "nikrou/user_tags",
+  "description": "Piwigo plugin that allows visitors to add and delete tags on photos, with optional moderation",
   "license": "GPL-2.0-only",
   "authors": [
     {
@@ -14,6 +15,7 @@
     "friendsofphp/php-cs-fixer": "^3.2",
     "phpstan/extension-installer": "^1.0",
     "phpstan/phpstan": "^2.0.0",
+    "phpunit/phpunit": "^12.5",
     "rector/rector": "^2.0.0"
   },
   "config": {
@@ -31,9 +33,15 @@
       "UserTags\\": "src/"
     }
   },
+  "autoload-dev": {
+    "psr-4": {
+      "UserTags\\Tests\\": "tests/"
+    }
+  },
   "scripts": {
     "php-cs-fixer": "@php php-cs-fixer fix",
     "phpstan": "@php phpstan analyse",
-    "rector": "@php rector process"
+    "rector": "@php rector process",
+    "test": "@php phpunit"
   }
 }

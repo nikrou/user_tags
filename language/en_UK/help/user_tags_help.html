@@ -1,9 +1,18 @@
-<h2>Documenation</h2>
+<h2>User Tags</h2>
 
-<h3>Usage</h3>
-<p>If a user has "add" permission and if tags are displayed on picture page, he can edit related tags by clicking "edit" icon.</p>
+<p>Visitors can add tags to photos and delete them from the photo page, with the "Edit tags" button next to the tags. The settings are in the "Permissions" tab of the Tags page (Photos, Tags).</p>
 
-<h3>Permissions</h3>
-<p>Permissions are attached to users status (guest, generic, normal user, administrator, webmaster). Users can do an action (add, delete) if they have status greater than configured one's.</p>
-<p>Users can delete tags they added before submiting form, even if you don't want users delete related tags.</p>
-<p>You can allow user to add only existing tags when you check the checkbox "only existing tags".</p>
+<h3>Who can add and delete tags</h3>
+<p>For each action, choose who can do it:</p>
+<ul>
+  <li>a minimum status: the users with this status or a higher one (guest, generic, normal, administrator, webmaster);</li>
+  <li>groups: the members of these groups;</li>
+  <li>users.</li>
+</ul>
+<p>A user can do the action if one of these three conditions is true. Administrators can always add and delete tags.</p>
+<p>With "Only add existing tags", users can add only tags that already exist in the gallery.</p>
+
+<h3>Moderation</h3>
+<p>When moderation is on for an action, the changes wait for validation by an administrator. You can choose who can do the action without validation, with the same status, groups and users settings. Changes made by administrators never wait.</p>
+<p>The changes waiting for validation are listed in the "Pending" tab of the Tags page (Photos, Tags). The home page of the administration shows their number. An email can be sent to the administrators for each proposal.</p>
+<p>Until the validation, other visitors see the tags of the photo without the change. With "Show pending additions to their author", the author of a change sees an added tag in italics. With "Show pending deletions to their author", they see a deleted tag struck through. Without these options, the author sees the tags like the other visitors. In the tag editor, the author always sees their pending changes, and can withdraw them.</p>

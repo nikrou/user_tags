@@ -1,1 +1,1 @@
-Ce plugin permet aux visiteurs de votre galerie d'ajouter des tags aux images.
+Permet aux visiteurs d'ajouter et de supprimer des tags sur les photos, avec une modération optionnelle

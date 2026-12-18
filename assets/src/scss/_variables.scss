@@ -1,0 +1,9 @@
+// Colors are translucent or inherited, so the components stay legible on the
+// light and dark skins of the gallery and admin themes.
+$surface: rgba(127, 127, 127, 0.12);
+$surface-strong: rgba(127, 127, 127, 0.25);
+$border: rgba(127, 127, 127, 0.45);
+$focus: #ff7700;
+$info: #2e9b4a;
+$error: #e0303e;
+$radius: 4px;

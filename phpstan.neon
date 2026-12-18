@@ -2,20 +2,28 @@ includes:
   - phpstan-baseline.neon
 
 parameters:
-  level: 6
+  level: 9
 
   bootstrapFiles:
     - phpstan.bootstrap
 
-  paths:
-    - src
-    - template
-    - main.inc.php
-    - maintain.inc.php
-    - admin.php
-    - public.php
+  stubFiles:
+    - phpstan-piwigo.stub
 
+  paths:
+    - .
+    - .php-cs-fixer.dist.php
+
+  excludePaths:
+    - vendor
+    - bin
+    - assets/node_modules (?)
+    - .dist (?)
+    - target (?)
+
+  # Only the core: plugins/ can contain this plugin and its vendor directory.
   scanDirectories:
-    - ../Piwigo
+    - ../Piwigo/include
+    - ../Piwigo/admin
 
   reportUnmatchedIgnoredErrors: true

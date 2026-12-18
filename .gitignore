@@ -3,3 +3,7 @@
 /vendor
 /bin/
 /.php-cs-fixer.cache
+/assets/node_modules
+/js
+/css
+/.phpunit.result.cache

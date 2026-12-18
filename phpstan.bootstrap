@@ -4,3 +4,8 @@ define('PHPWG_ROOT_PATH', '../');
 define('DC_DEV', true);
 define('TAGS_TABLE', 'tags');
 
+define('USER_TAGS_ID', 'user_tags');
+define('USER_TAGS_PATH', 'plugins/user_tags/');
+define('USER_TAGS_REALPATH', __DIR__ . '/');
+define('USER_TAGS_ADMIN', 'admin.php?page=plugin-user_tags');
+define('USER_TAGS_PENDING_TABLE', 'piwigo_user_tags_pending');
