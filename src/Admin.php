@@ -32,7 +32,7 @@ final class Admin
      *
      * @return array<string, array{caption: string, url: string}>
      */
-    public static function tagsTabsheet(array $sheets, string $id): array
+    public static function tagsTabsheet(array $sheets, ?string $id): array
     {
         if ($id !== 'tags') {
             return $sheets;

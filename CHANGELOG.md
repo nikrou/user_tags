@@ -1,3 +1,7 @@
+# User Tags 2.0.1 - 2026-12-23
+
+- Fix fatal error on administration pages of other plugins whose tabs have no id (#3)
+
 # User Tags 2.0.0 - 2026-12-18
 
 - Permissions per minimum status, groups and users, for adding and for deleting tags

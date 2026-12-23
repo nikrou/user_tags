@@ -1,7 +1,7 @@
 <?php
 /*
 Plugin Name: User Tags
-Version: 2.0.0
+Version: 2.0.1
 Description: Allow visitors to add and delete tags on photos, with optional moderation
 Plugin URI: https://piwigo.org/ext/extension_view.php?eid=441
 Author: nikrou
